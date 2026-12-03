@@ -34,6 +34,11 @@ for indexA = 1:length(agentList)
    %respective initial state, though i haven't done that here.
    %currentAgent.currentPortfolio = randperm(length(utilityVariables.utilityLayerFunctions),ceil(length(utilityVariables.utilityLayerFunctions)*rand()));
 
+    % Placeholder slots, reserved for future births, have no location yet.
+    % Skip them. See ERROR_LOG.csv, E001.
+    if isempty(currentAgent.matrixLocation)
+        continue;
+    end
    
    currentAgent.currentPortfolio = false(size(utilityVariables.utilityLayerFunctions,1),1); 
    currentAgent.currentAspiration = false(size(utilityVariables.utilityLayerFunctions,1),1);
