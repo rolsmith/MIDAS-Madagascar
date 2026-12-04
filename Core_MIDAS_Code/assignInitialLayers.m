@@ -35,8 +35,12 @@ for indexA = 1:length(agentList)
    %currentAgent.currentPortfolio = randperm(length(utilityVariables.utilityLayerFunctions),ceil(length(utilityVariables.utilityLayerFunctions)*rand()));
 
     % Placeholder slots, reserved for future births, have no location yet.
-    % Skip them. See ERROR_LOG.csv, E001.
+    % Give them an empty portfolio in the standard shape [layers, duration,
+    % fidelity], which later code expects every slot to have, then skip.
+    % See ERROR_LOG.csv, E001.
     if isempty(currentAgent.matrixLocation)
+        currentAgent.currentPortfolio  = zeros(1, numLayers + 2);
+        currentAgent.currentAspiration = false(numLayers, 1);
         continue;
     end
    
