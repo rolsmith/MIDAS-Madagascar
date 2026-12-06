@@ -1,4 +1,4 @@
-function run_baseline(seed, tag, numAgents)
+function run_baseline(seed, tag, numAgents, endYear)
 % run_baseline  --  reference run of Jack's final code (tag jack-final-2026-11-13)
 %
 %   run_baseline(1)              % reference run, seed 1
@@ -6,6 +6,11 @@ function run_baseline(seed, tag, numAgents)
 %   run_baseline(1, '', 1500)    % 1,500 agents instead of the default 100
 %   run_baseline(1, '_fixed', 1500)  % same, after a change; compares with the
 %                                    % 1,500-agent reference
+%   run_baseline(1, '', [], 1995)    % short check: 100 agents, stop at 1995
+%   run_baseline(1, '_fixed', [], 1995)  % compares with the 1995 reference
+%
+% A run that stops before 2025 carries _to<year> in its file names, so it is
+% only ever compared with a reference of the same agent count and end year.
 %
 % Runs midasMainLoop once with no parameter overrides, so the model runs on
 % the defaults in readParameters.m. Every setting readParameters takes from
@@ -22,11 +27,12 @@ function run_baseline(seed, tag, numAgents)
 if nargin < 1, seed = 1; end
 if nargin < 2, tag = ''; end
 if nargin < 3, numAgents = []; end   % empty = readParameters default (100)
+if nargin < 4 || isempty(endYear), endYear = 2025; end   % calibration horizon
 
 %% Settings read from the environment by readParameters.m
 settings = struct( ...
     'MIDAS_SSP',           'SSP5', ...
-    'MIDAS_END_YEAR',      '2025', ...
+    'MIDAS_END_YEAR',      num2str(endYear), ...
     'MIDAS_LAYERS',        'v1', ...
     'DROUGHT_VARIABILITY', '1', ...
     'AGENT_TRACE',         '0');
@@ -68,19 +74,24 @@ else
     nLabel = sprintf('%d', numAgents);
 end
 fprintf('  %-20s %s\n', 'numAgents', nLabel);
+if endYear == 2025
+    yLabel = '';
+else
+    yLabel = sprintf('_to%d', endYear);
+end
 
 %% Run
 if ~exist(fullfile(root, 'Outputs'), 'dir'), mkdir(fullfile(root, 'Outputs')); end
 tic;
-outputs = midasMainLoop(inputs, sprintf('baseline_n%s_seed%d%s', nLabel, seed, tag));
+outputs = midasMainLoop(inputs, sprintf('baseline_n%s%s_seed%d%s', nLabel, yLabel, seed, tag));
 runtime = toc;
 fprintf('\nRun finished in %.1f s (%.1f min)\n', runtime, runtime/60);
 
 %% Save
 outDir = fullfile(root, 'Outputs', 'baseline');
 if ~exist(outDir, 'dir'), mkdir(outDir); end
-stem = fullfile(outDir, sprintf('baseline_n%s_seed%d%s', nLabel, seed, tag));
-save([stem '.mat'], 'outputs', 'settings', 'numAgents', 'seed', 'commit', 'dirty', ...
+stem = fullfile(outDir, sprintf('baseline_n%s%s_seed%d%s', nLabel, yLabel, seed, tag));
+save([stem '.mat'], 'outputs', 'settings', 'numAgents', 'endYear', 'seed', 'commit', 'dirty', ...
      'matlabVersion', 'runtime', '-v7.3');
 
 %% Fingerprint
@@ -102,7 +113,7 @@ end
 
 %% Compare a repeat with the reference
 if ~isempty(tag)
-    refFile = fullfile(outDir, sprintf('baseline_n%s_seed%d_fingerprint.txt', nLabel, seed));
+    refFile = fullfile(outDir, sprintf('baseline_n%s%s_seed%d_fingerprint.txt', nLabel, yLabel, seed));
     if exist(refFile, 'file')
         same = strcmp(fileread(refFile), fp);
         fprintf('\n*** THIS RUN vs REFERENCE: %s ***\n', ifelse(same, 'IDENTICAL', 'DIFFERENT'));
