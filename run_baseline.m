@@ -1,4 +1,4 @@
-function run_baseline(seed, tag, numAgents, endYear)
+function run_baseline(seed, tag, numAgents, endYear, overrides)
 % run_baseline  --  reference run of Jack's final code (tag jack-final-2026-11-13)
 %
 %   run_baseline(1)              % reference run, seed 1
@@ -11,6 +11,12 @@ function run_baseline(seed, tag, numAgents, endYear)
 %
 % A run that stops before 2025 carries _to<year> in its file names, so it is
 % only ever compared with a reference of the same agent count and end year.
+%
+%   run_baseline(1, '_alloc600', [], 1995, {'networkParameters.agentPreAllocation', 600})
+%                                    % any other parameter override, as name-value
+%                                    % pairs. Use a tag: the comparison is against
+%                                    % the reference of the same agent count and
+%                                    % end year, which has no such override.
 %
 % Runs midasMainLoop once with no parameter overrides, so the model runs on
 % the defaults in readParameters.m. Every setting readParameters takes from
@@ -28,6 +34,7 @@ if nargin < 1, seed = 1; end
 if nargin < 2, tag = ''; end
 if nargin < 3, numAgents = []; end   % empty = readParameters default (100)
 if nargin < 4 || isempty(endYear), endYear = 2025; end   % calibration horizon
+if nargin < 5, overrides = {}; end   % name-value pairs, applied by readParameters
 
 %% Settings read from the environment by readParameters.m
 settings = struct( ...
@@ -65,15 +72,27 @@ for i = 1:numel(names)
 end
 
 %% Parameter overrides: the model's own mechanism, a table of names and values
+pNames = {};
+pValues = [];
 if isempty(numAgents)
-    inputs = [];
     nLabel = 'default';
 else
-    inputs = table({'modelParameters.numAgents'}, numAgents, ...
-                   'VariableNames', {'parameterNames', 'parameterValues'});
+    pNames{end+1}  = 'modelParameters.numAgents';
+    pValues(end+1) = numAgents;
     nLabel = sprintf('%d', numAgents);
 end
 fprintf('  %-20s %s\n', 'numAgents', nLabel);
+for k = 1:2:numel(overrides)
+    pNames{end+1}  = overrides{k};      %#ok<AGROW>
+    pValues(end+1) = overrides{k+1};    %#ok<AGROW>
+    fprintf('  override: %s = %g\n', overrides{k}, overrides{k+1});
+end
+if isempty(pNames)
+    inputs = [];
+else
+    inputs = table(pNames(:), pValues(:), ...
+                   'VariableNames', {'parameterNames', 'parameterValues'});
+end
 if endYear == 2025
     yLabel = '';
 else
@@ -91,7 +110,7 @@ fprintf('\nRun finished in %.1f s (%.1f min)\n', runtime, runtime/60);
 outDir = fullfile(root, 'Outputs', 'baseline');
 if ~exist(outDir, 'dir'), mkdir(outDir); end
 stem = fullfile(outDir, sprintf('baseline_n%s%s_seed%d%s', nLabel, yLabel, seed, tag));
-save([stem '.mat'], 'outputs', 'settings', 'numAgents', 'endYear', 'seed', 'commit', 'dirty', ...
+save([stem '.mat'], 'outputs', 'settings', 'numAgents', 'endYear', 'overrides', 'seed', 'commit', 'dirty', ...
      'matlabVersion', 'runtime', '-v7.3');
 
 %% Fingerprint
@@ -115,8 +134,25 @@ end
 if ~isempty(tag)
     refFile = fullfile(outDir, sprintf('baseline_n%s%s_seed%d_fingerprint.txt', nLabel, yLabel, seed));
     if exist(refFile, 'file')
-        same = strcmp(fileread(refFile), fp);
+        refText = fileread(refFile);
+        same = strcmp(refText, fp);
         fprintf('\n*** THIS RUN vs REFERENCE: %s ***\n', ifelse(same, 'IDENTICAL', 'DIFFERENT'));
+        if ~same
+            % List the outputs that differ, so a difference confined to one
+            % field (say, an array sized by reserved storage) can be told
+            % apart from a change in the model's behaviour.
+            refLines = splitlines(strtrim(refText));
+            newLines = splitlines(strtrim(fp));
+            fprintf('Outputs that differ (reference line, then this run):\n');
+            for k = 1:max(numel(refLines), numel(newLines))
+                r = ''; n = '';
+                if k <= numel(refLines), r = refLines{k}; end
+                if k <= numel(newLines), n = newLines{k}; end
+                if ~strcmp(r, n)
+                    fprintf('  ref: %s\n  new: %s\n', r, n);
+                end
+            end
+        end
     else
         fprintf('\nNo reference fingerprint found at %s\n', refFile);
     end
