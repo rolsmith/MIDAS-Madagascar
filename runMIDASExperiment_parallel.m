@@ -67,7 +67,6 @@ end
 modelRuns = drawsPerTask * nRealisations;   % total parfor iterations
 
 % Add paths FIRST so workers inherit them when the pool starts
-addpath('./Override_Core_MIDAS_Code');
 addpath('./Application_Specific_MIDAS_Code');
 addpath('./Core_MIDAS_Code');
 
@@ -107,7 +106,6 @@ end
 % AutoAddClientPath is disabled in this cluster profile.
 rootDir = pwd;
 parfevalOnAll(@addpath, 0, ...
-    fullfile(rootDir,'Override_Core_MIDAS_Code'), ...
     fullfile(rootDir,'Application_Specific_MIDAS_Code'), ...
     fullfile(rootDir,'Core_MIDAS_Code'));
 
