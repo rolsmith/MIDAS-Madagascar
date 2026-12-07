@@ -168,7 +168,7 @@ end
 % Adding them here is harmless: addpath is idempotent, and
 % runMIDASExperiment_parallel re-adds them (and pushes them to the workers)
 % regardless.
-for pDir = {'./Override_Core_MIDAS_Code', './Application_Specific_MIDAS_Code', ...
+for pDir = {'./Application_Specific_MIDAS_Code', ...
             './Core_MIDAS_Code'}
     if exist(pDir{1}, 'dir')
         addpath(pDir{1});
