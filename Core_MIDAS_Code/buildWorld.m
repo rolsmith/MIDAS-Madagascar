@@ -150,6 +150,13 @@ end
 
 aliveList = sparse([agentList.TOD] < 0 & [agentList.DOB] >= 0);
 
+% E006 (2026-12-08): the map scatter below is cosmetic (visX/visY feed only
+% the map plot, off in every run) but drew from the model's random stream,
+% placeholders included, so the number of draws depended on the reserved
+% storage. The random state is saved here and restored after the scatter, so
+% plotting consumes no model draws. See ERROR_LOG.csv, E006.
+rngBeforeScatter = rng;
+
 %Agents' 'location' is simply the city they are in, for all computational purposes,
 %but for the purposes of visualization, we spread them around.  
 cityMap = map(:,:,end);
@@ -179,6 +186,7 @@ for indexI = 1:size(locations,1)
        end
    end
 end
+rng(rngBeforeScatter);   % E006: the map scatter consumes no draws
 
 %Assign initial income portfolios to agents
 [ agentList ] = assignInitialLayers( agentList, utilityVariables,modelParameters.spinupTime, modelParameters );
