@@ -75,6 +75,15 @@ agentParameters.init_knowsIncomeLocation = knowsIncomeLocation;
 agentParameters.init_incomeLayersHistory = incomeLayersHistory;
 agentParameters.init_expectedProbOpening = expectedProbOpening;
 
+% E006 (2026-12-07): placeholder slots draw no random numbers. Each call to
+% initializeAgent makes about ten randn draws, so creating the placeholders
+% shifted every later draw, and a run's random realisation depended on how
+% much storage was reserved (networkParameters.agentPreAllocation). The
+% placeholders' random properties are never used: births call
+% initializeAgent afresh. The random-number state is therefore saved here
+% and restored after the placeholder loop. See ERROR_LOG.csv, E004 and E006.
+rngBeforePlaceholders = rng;
+
 %make the list all at once
 agentList = repmat(initializeAgent(agentParameters, utilityVariables, modelParameters, 1, 1, 1),1, networkParameters.agentPreAllocation);
 
@@ -82,6 +91,7 @@ agentList = repmat(initializeAgent(agentParameters, utilityVariables, modelParam
 for indexI = 1:networkParameters.agentPreAllocation
    agentList(indexI) =  initializeAgent(agentParameters, utilityVariables, modelParameters, 1, 1, 1);
 end
+rng(rngBeforePlaceholders);   % E006: placeholders consume no draws
 %create agents, assigning agent-specific properties as appropriate from
 %input data
 for indexI = 1:modelParameters.numAgents
@@ -140,6 +150,13 @@ end
 
 aliveList = sparse([agentList.TOD] < 0 & [agentList.DOB] >= 0);
 
+% E006 (2026-12-08): the map scatter below is cosmetic (visX/visY feed only
+% the map plot, off in every run) but drew from the model's random stream,
+% placeholders included, so the number of draws depended on the reserved
+% storage. The random state is saved here and restored after the scatter, so
+% plotting consumes no model draws. See ERROR_LOG.csv, E006.
+rngBeforeScatter = rng;
+
 %Agents' 'location' is simply the city they are in, for all computational purposes,
 %but for the purposes of visualization, we spread them around.  
 cityMap = map(:,:,end);
@@ -169,6 +186,7 @@ for indexI = 1:size(locations,1)
        end
    end
 end
+rng(rngBeforeScatter);   % E006: the map scatter consumes no draws
 
 %Assign initial income portfolios to agents
 [ agentList ] = assignInitialLayers( agentList, utilityVariables,modelParameters.spinupTime, modelParameters );
