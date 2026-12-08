@@ -152,8 +152,8 @@ mapParameters.maxDistForCost = 860;
 networkParameters.networkDistanceSD = 7;
 networkParameters.connectionsMean = 2;
 networkParameters.connectionsSD = 2;
-networkParameters.agentPreAllocation = modelParameters.numAgents * 3;
-networkParameters.nonZeroPreAllocation = networkParameters.agentPreAllocation * 10;
+% agentPreAllocation and nonZeroPreAllocation are derived from numAgents, so
+% they are set after the override loop below (E004).
 networkParameters.weightLocation = 3;
 networkParameters.weightNetworkLink = 5;
 networkParameters.weightSameLayer = 3;
@@ -797,6 +797,14 @@ if(~isempty(inputs))
 end
 
 modelParameters.timeSteps = modelParameters.spinupTime + modelParameters.numCycles * modelParameters.cycleLength;
+
+% E004 (2026-12-08): storage for agents and network links, derived from
+% numAgents. Moved here from the network parameters block so it is computed
+% after the overrides; it used to be sized from the default numAgents (100)
+% whatever count a run set. Since E006 the reservation size no longer affects
+% the random realisation. See ERROR_LOG.csv, E004.
+networkParameters.agentPreAllocation = modelParameters.numAgents * 3;
+networkParameters.nonZeroPreAllocation = networkParameters.agentPreAllocation * 10;
 
 % ANNOUNCE THE RESOLVED EXPECTATION ARM, after the override loop so this
 % reports what will actually run rather than the default.
