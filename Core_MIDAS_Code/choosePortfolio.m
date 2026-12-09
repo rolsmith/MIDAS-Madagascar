@@ -569,7 +569,12 @@ for indexL = 1:length(locationList)
         %cancel out those that are already paid. NOTE - Only focus on costs
         %for first near-term "chunk" of portfolio
 
-        accessCostCodes = reshape(any(utilityVariables.utilityAccessCodesMat(:,logical(portfolioSet{indexP}(1,1:end-2)),locationList(indexL)),2), size(utilityVariables.utilityAccessCodesMat, 1),1);
+        % E002 / F3b (2026-12-09): cost the candidate being scored. The loop runs
+        % over the filtered list portfolioSubSet (line 486); indexing the
+        % unfiltered portfolioSet here charged each candidate another
+        % candidate's access fees, and those fees were stored (line 580) and
+        % paid if it was chosen. See ERROR_LOG.csv, E002.
+        accessCostCodes = reshape(any(utilityVariables.utilityAccessCodesMat(:,logical(portfolioSubSet{indexP}(1,1:end-2)),locationList(indexL)),2), size(utilityVariables.utilityAccessCodesMat, 1),1);
         accessCostCodes(agent.accessCodesPaid) = false;
         newCosts = sum(utilityVariables.utilityAccessCosts(accessCostCodes,2));
         
