@@ -33,12 +33,12 @@ catch
     mcParams = [mcParams; {'modelParameters.utility_iYears', 10, 20, 1}];
     mcParams = [mcParams; {'modelParameters.remitRate', 0, 20, 0}];
     % Kept in step with runMIDASExperiment_parallel.m (2026-08-09) -- see the
-    % long note there. movingCostPerMile is the cost of a maximum-distance
+    % long note there. maxMovingCost (formerly movingCostPerMile) is the cost of a maximum-distance
     % (855 mile) move; the old 0-5000 ceiling was three orders of magnitude
     % above annual income of 10-25. minDistForCost and maxDistForCost are no
     % longer sampled: they describe the map, and are fixed in
     % readParameters.m at the observed 40 and 860 mile extremes.
-    mcParams = [mcParams; {'mapParameters.movingCostPerMile', 2, 15, 0}];
+    mcParams = [mcParams; {'mapParameters.maxMovingCost', 2, 15, 0}];
     mcParams = [mcParams; {'networkParameters.networkDistanceSD', 5, 15, 1}];
     mcParams = [mcParams; {'networkParameters.connectionsMean', 1, 5, 1}];
     mcParams = [mcParams; {'networkParameters.connectionsSD', 1, 3, 1}];

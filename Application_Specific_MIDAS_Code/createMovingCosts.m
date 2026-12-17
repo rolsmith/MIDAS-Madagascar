@@ -30,7 +30,7 @@ baseMovingCosts = baseMovingCosts * 0;
 %   Note any distance-specific costs
 
 %distanceCost = 10;  %per unit distance
-distanceCost = mapParameters.movingCostPerMile;%1000;%10000;  %maximum moving cost by distance
+distanceCost = mapParameters.maxMovingCost;%1000;%10000;  %maximum moving cost by distance (E013: was movingCostPerMile)
 
 %parameters for beta distribution
 % DISTANCE-COST SHAPE (changed 2026-08-09; vanilla MIDAS uses 5 and 2).

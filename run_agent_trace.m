@@ -253,7 +253,7 @@ show = { 'modelParameters.numAgents', ...
          'modelParameters.droughtScaleFactor', ...
          'modelParameters.distressTriggerCode', ...
          'modelParameters.bufferEnabled', ...
-         'mapParameters.movingCostPerMile' };
+         'mapParameters.maxMovingCost' };
 for k = 1:numel(show)
     iS = find(strcmp(names, show{k}), 1);
     if isempty(iS)
@@ -263,7 +263,7 @@ for k = 1:numel(show)
     end
 end
 
-% NOTE on movingCostPerMile. Despite the name this is NOT a per-mile rate:
+% NOTE on maxMovingCost (named movingCostPerMile before E013). It is NOT a per-mile rate:
 % createMovingCosts.m multiplies it by a beta(5,2) CDF over the
 % minDistForCost..maxDistForCost band, so it is the MAXIMUM distance cost,
 % approached asymptotically. Over the default band beta(5,2) is steeply

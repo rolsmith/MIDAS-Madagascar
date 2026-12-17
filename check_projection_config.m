@@ -85,7 +85,7 @@ else
             'modelParameters.droughtScaleFactor', ...
             'agentParameters.incomeShareFractionMean', ...
             'modelParameters.distressShortfallFrac', ...
-            'mapParameters.movingCostPerMile', 'mapParameters.minDistForCost', ...
+            'mapParameters.maxMovingCost', 'mapParameters.minDistForCost', ...
             'mapParameters.maxDistForCost'};
     % THESE ARE THE BOUNDS ON DISK, NOT NECESSARILY THE ONES SAMPLED.
     % runMIDASExperiment_parallel overrides five of them AFTER loading this
@@ -98,6 +98,9 @@ else
                 'modelParameters.distressShortfallFrac'};
     for k = 1:numel(show)
         i = find(strcmp(L.mcParams.Name, show{k}), 1);
+        if isempty(i) && strcmp(show{k}, 'mapParameters.maxMovingCost')
+            i = find(strcmp(L.mcParams.Name, 'mapParameters.movingCostPerMile'), 1);   % old name (E013)
+        end
         tag = '';
         if ismember(show{k}, declared)
             tag = '   <- OVERRIDDEN by the runner; this is the on-disk value';
@@ -119,17 +122,17 @@ else
                  'map-cache fix, so its narrowed bounds were fitted to noise.'], nm{1}));
         end
     end
-    i = find(strcmp(L.mcParams.Name, 'mapParameters.movingCostPerMile'), 1);
+    i = find(ismember(L.mcParams.Name, {'mapParameters.maxMovingCost', 'mapParameters.movingCostPerMile'}), 1);   % new or old name (E013)
     if ~isempty(i) && L.mcParams.Upper(i) <= 5
-        warn(['movingCostPerMile upper bound is <= 5, which looks like the ' ...
+        warn(['maxMovingCost upper bound is <= 5, which looks like the ' ...
               'pre-fix range. Distance friction will be weak.']);
     end
 end
 
 % --- 4. Distance costs actually reach the model ------------------------
 fprintf('\n4. DISTANCE COSTS\n');
-fprintf('   band [%g, %g] miles, movingCostPerMile default %g\n', ...
-        mapP.minDistForCost, mapP.maxDistForCost, mapP.movingCostPerMile);
+fprintf('   band [%g, %g] miles, maxMovingCost default %g\n', ...
+        mapP.minDistForCost, mapP.maxDistForCost, mapP.maxMovingCost);
 fprintf('   (run check_moving_costs for the full cost-surface test)\n');
 
 % --- 5. The four drought channels --------------------------------------
