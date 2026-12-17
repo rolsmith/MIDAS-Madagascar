@@ -319,7 +319,7 @@ for indexL = 1:length(locationList)
         % then indexed utilityAccessCosts out of bounds (see note below).
         % An agent should not aspire to a livelihood that does not exist at
         % the location being evaluated.
-        [nextRandom] = createPortfolio([], find(any(agent.knowsIncomeLocation(locationList(indexL),:),1) & ~utilityVariables.spatiallyRestricted(locationList(indexL),:)),utilityVariables.utilityTimeConstraints, utilityVariables.utilityPrereqs, agent.pAddFitElement, agent.training, agent.experience, utilityVariables.utilityAccessCosts, utilityVariables.utilityDuration, agent.numPeriodsEvaluate, selectableHere, utilityVariables.utilityHistory(indexL,:,currentT-4:currentT-1), agent.wealth, agent.pBackCast, utilityVariables.utilityAccessCodesMat, modelParameters);
+        [nextRandom] = createPortfolio([], find(any(agent.knowsIncomeLocation(locationList(indexL),:),1) & ~utilityVariables.spatiallyRestricted(locationList(indexL),:)),utilityVariables.utilityTimeConstraints, utilityVariables.utilityPrereqs, agent.pAddFitElement, agent.training, agent.experience, utilityVariables.utilityAccessCosts, utilityVariables.utilityDuration, agent.numPeriodsEvaluate, selectableHere, utilityVariables.utilityHistory(locationList(indexL),:,currentT-4:currentT-1), agent.wealth, agent.pBackCast, utilityVariables.utilityAccessCodesMat, modelParameters);
         if(~isempty(nextRandom))
             portfolioSet{indexP} = nextRandom;   
         end
