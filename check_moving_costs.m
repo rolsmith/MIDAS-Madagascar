@@ -3,7 +3,7 @@ function check_moving_costs()
 %
 % WHY THIS EXISTS
 % The quantities that had to be verified after the 2026-08-09 cache fix --
-% does movingCostPerMile survive readParameters, and does it produce a
+% does maxMovingCost (formerly movingCostPerMile, E013) survive readParameters, and does it produce a
 % non-zero cost matrix -- are all settled at WORLD-BUILD time, before the
 % first timestep. Running a full agent trace to see them costs an hour;
 % this costs seconds, because it stops before any agents are simulated.
@@ -28,23 +28,23 @@ addpath('./Application_Specific_MIDAS_Code');
 
 SENTINEL = 8;   % mid-range of the revised MC design (2-15)
 
-inputs = table({'mapParameters.movingCostPerMile'}, SENTINEL, ...
+inputs = table({'mapParameters.maxMovingCost'}, SENTINEL, ...
                'VariableNames', {'parameterNames','parameterValues'});
 
 [~, ~, ~, mapParameters] = readParameters(inputs);
 
 fprintf('\n=== 1. OVERRIDE SURVIVES readParameters ===\n');
-report(mapParameters.movingCostPerMile == SENTINEL, ...
-       sprintf('movingCostPerMile = %g (expected %g)', ...
-               mapParameters.movingCostPerMile, SENTINEL));
+report(mapParameters.maxMovingCost == SENTINEL, ...
+       sprintf('maxMovingCost = %g (expected %g)', ...
+               mapParameters.maxMovingCost, SENTINEL));
 
 % --- the map load: this is where the clobber used to happen -------------
 [locations, ~, ~, mapParameters] = createMapFromSHP(mapParameters);
 
 fprintf('\n=== 2. OVERRIDE SURVIVES THE MAP CACHE (the actual fix) ===\n');
-report(mapParameters.movingCostPerMile == SENTINEL, ...
-       sprintf('movingCostPerMile = %g after createMapFromSHP (expected %g)', ...
-               mapParameters.movingCostPerMile, SENTINEL));
+report(mapParameters.maxMovingCost == SENTINEL, ...
+       sprintf('maxMovingCost = %g after createMapFromSHP (expected %g)', ...
+               mapParameters.maxMovingCost, SENTINEL));
 report(~isempty(mapParameters.r1), 'r1 present (needed to convert pixels to miles)');
 fprintf('  band: minDistForCost = %g, maxDistForCost = %g\n', ...
         mapParameters.minDistForCost, mapParameters.maxDistForCost);

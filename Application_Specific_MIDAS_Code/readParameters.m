@@ -131,7 +131,12 @@ modelParameters.ruralUrbanTime = 0.2; %Proportion of time needed for transit bet
 % Once calibration converges, bake the chosen multiplier into the CSV
 % mean_utility column and remove this parameter.
 modelParameters.urbanIncomeMultiplier = 1.0;
-mapParameters.movingCostPerMile = 0;
+% E013 (2026-12-17): renamed from movingCostPerMile. This is the cost of a
+% maximum-distance move (cost = betacdf(normalised distance) x this value, see
+% createMovingCosts.m), not a rate per mile. The old name still works as an
+% override: it is copied to maxMovingCost after the override loop below.
+mapParameters.maxMovingCost = 0;
+mapParameters.movingCostPerMile = NaN;   % old name, kept as an alias (E013)
 % DISTANCE BAND (set from the map, 2026-08-09; was 50 and 400).
 % These bound where distance cost starts accruing and where it saturates.
 % They are properties of the GEOGRAPHY, not free behavioural parameters:
@@ -146,7 +151,7 @@ mapParameters.movingCostPerMile = 0;
 % parameter uncertainty: a 300-mile saturation makes over half of all
 % region pairs pay an identical cost, erasing distance decay, which is not
 % a hypothesis worth spending sampling budget on. They are now fixed and
-% movingCostPerMile alone carries the sensitivity. See runMIDASExperiment_parallel.m.
+% maxMovingCost (formerly movingCostPerMile) alone carries the sensitivity. See runMIDASExperiment_parallel.m.
 mapParameters.minDistForCost = 40;
 mapParameters.maxDistForCost = 860;
 networkParameters.networkDistanceSD = 7;
@@ -804,6 +809,18 @@ modelParameters.timeSteps = modelParameters.spinupTime + modelParameters.numCycl
 % whatever count a run set. Since E006 the reservation size no longer affects
 % the random realisation. See ERROR_LOG.csv, E004.
 networkParameters.agentPreAllocation = modelParameters.numAgents * 3;
+
+% E013 (2026-12-17): honour the old parameter name. Saved designs and older
+% scripts override mapParameters.movingCostPerMile; copy that to the new name.
+% Afterwards both names hold the value used, so code that reads either agrees.
+if ~isnan(mapParameters.movingCostPerMile)
+    if mapParameters.maxMovingCost ~= 0 && mapParameters.maxMovingCost ~= mapParameters.movingCostPerMile
+        error('readParameters: maxMovingCost (%g) and its old name movingCostPerMile (%g) were both set, to different values.', ...
+              mapParameters.maxMovingCost, mapParameters.movingCostPerMile);
+    end
+    mapParameters.maxMovingCost = mapParameters.movingCostPerMile;
+end
+mapParameters.movingCostPerMile = mapParameters.maxMovingCost;
 networkParameters.nonZeroPreAllocation = networkParameters.agentPreAllocation * 10;
 
 % ANNOUNCE THE RESOLVED EXPECTATION ARM, after the override loop so this

@@ -44,7 +44,7 @@ agentParameters.shareCostThresholdSD,0.015899141534609,0.185070656761621,0
 agentParameters.subsistence_costs,2.2,3.2,0
 agentParameters.uninformedMaxExpectedProbJoinLayerMean,0.0245863712588971,0.364274858624257,0
 agentParameters.uninformedMaxExpectedProbJoinLayerSD,0.00469572556650799,0.174256726337315,0
-mapParameters.movingCostPerMile,2.64407962180212,14.5203559102676,0
+mapParameters.maxMovingCost,2.64407962180212,14.5203559102676,0
 modelParameters.bufferAccrualFrac,0.129589173513821,0.671933479679494,0
 modelParameters.bufferCapYears,0.632100192397706,2.89723181217953,0
 modelParameters.bufferEnabled,1,1,1

@@ -255,7 +255,7 @@ catch
     % These three were INERT until 2026-08-09. createMapFromSHP.m loaded its
     % cached map with a bare load(), which dropped a saved mapParameters
     % struct over the live one and discarded every draw made here. Evidence:
-    % across the 17k-run calibration movingCostPerMile scored max|PRCC| =
+    % across the 17k-run calibration movingCostPerMile (now maxMovingCost, E013) scored max|PRCC| =
     % 0.02 over all 33 outcomes -- 3rd lowest of 69 parameters, level with SD
     % parameters that readParameters fixes at zero. Migration was free in
     % every run. Do not compare distance-cost sensitivity from any earlier
@@ -275,7 +275,7 @@ catch
     % creditBlocked was 0.000 across all 611 distress candidates against
     % 0.665 otherwise. Raising this should raise the signal-to-noise on the
     % drought response rather than suppress it.
-    mcParams = [mcParams; {'mapParameters.movingCostPerMile', 2, 15, 0}];
+    mcParams = [mcParams; {'mapParameters.maxMovingCost', 2, 15, 0}];
     % minDistForCost and maxDistForCost are no longer sampled. They are now
     % fixed in readParameters.m at 40 and 860, the observed minimum and
     % maximum inter-region centroid distances, because they describe the
