@@ -19,7 +19,8 @@ function portfolioData = formExpectation(fullHistory, currentT, agent, modelPara
 %          the evaluation horizon. Each future period gets the weighted-mean
 %          income for the corresponding cycle position (e.g., future Q2
 %          gets the weighted mean of all past Q2 observations).
-%          New parameter: modelParameters.expectationDecayRate (lambda).
+%          New parameter: modelParameters.expectationDecayRate (lambda),
+%          applied per year (per complete cycle), not per quarter (E010).
 %
 %     2 -- WINDOWED RANDOM SAMPLING (P-2). Same stochastic stitching logic
 %          as baseline, but the sampling pool is restricted to the most

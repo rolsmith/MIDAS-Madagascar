@@ -460,7 +460,7 @@ modelParameters.expectationArm = 4;
 % precisely the kind of log that hid the problem in the first place)
 
 % Per-variant parameters (sampled in mcParams when their arm is active).
-modelParameters.expectationDecayRate    = 0.05;   % lambda for arms 1 and 4; half-life of ln(2)/lambda quarters (~14 q at 0.05)
+modelParameters.expectationDecayRate    = 0.05;   % lambda for arms 1 and 4, PER YEAR (per complete cycle, E010): a year t years old gets weight exp(-lambda*t); half-life ln(2)/lambda years (~14 years at 0.05)
 modelParameters.expectationShockWindow  = 12;     % quarters of recent observations to pool for arm 4 residuals (3 years)
 
 % Variant A parameters
